@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading Terminal Pro</title>
+<style>
+:root{--bg:#090b0e;--panel:#101317;--panel2:#14191f;--line:#222831;--muted:#77818e;--text:#e5eaf0;--blue:#1677df;--green:#00c087;--red:#f05268;--purple:#a65cff}
+*{box-sizing:border-box}body{margin:0;background:#080a0d;color:var(--text);font:12px Inter,Arial,sans-serif;min-width:320px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0}
+.app{max-width:1600px;margin:auto;background:var(--bg);min-height:100vh;border:1px solid #171c22}
+.topbar{height:48px;display:flex;align-items:center;gap:4px;padding:0 14px;border-bottom:1px solid var(--line);background:#0d1014;overflow:auto}
+.brand{font-weight:800;letter-spacing:1.5px;color:#f1f5f9;margin-right:18px;white-space:nowrap}.brand b{color:#2587ff}
+.nav{height:100%;padding:0 13px;background:transparent;color:#8993a0;white-space:nowrap;border-bottom:2px solid transparent}.nav.active{color:#eaf2ff;border-color:#2386ff;background:#111a26}
+.nav:hover,.tab:hover{color:white}.spacer{flex:1}.iconbtn{background:transparent;color:#8993a0;padding:7px}.account{border:1px solid #29313b;background:#151b22;border-radius:20px;padding:7px 12px;white-space:nowrap}
+.ticker{height:62px;display:flex;align-items:center;gap:28px;padding:0 18px;border-bottom:1px solid var(--line);overflow:auto;white-space:nowrap}
+.price-main{font-size:21px;font-weight:750;letter-spacing:.3px}.positive{color:var(--green)}.negative{color:var(--red)}.metric small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.metric strong{font-size:12px}
+.layout{display:grid;grid-template-columns:168px minmax(420px,1fr) 260px;gap:8px;padding:9px}
+.panel{background:var(--panel);border:1px solid #1e242c;border-radius:7px;min-width:0}
+.left{display:flex;flex-direction:column;gap:8px}.market-head{padding:12px 10px 8px;color:#87919e;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.coin{display:grid;grid-template-columns:1fr auto;gap:3px;padding:10px;border-bottom:1px solid #1b2027}.coin:hover{background:#151b22}.coin b{font-size:12px}.coin small{color:var(--muted)}.coin strong{text-align:right;font-size:12px}.spark{height:24px;grid-column:1/3;width:100%}
+.mini-card{padding:9px 10px;border-radius:7px;background:#111820;border:1px solid #202a35;display:flex;justify-content:space-between;align-items:center}.mini-card span{color:#aab4c0}.mini-card b{font-size:11px}
+.center{display:flex;flex-direction:column;gap:8px;min-width:0}
+.chart-panel{padding:0 10px 8px;min-height:420px}
+.chart-tools{height:42px;display:flex;align-items:center;gap:13px;border-bottom:1px solid #20262e;color:#87919e;overflow:auto;white-space:nowrap}.chart-tools button,.chart-tools select{background:transparent;color:inherit;border:0;padding:5px}.chart-tools .selected{color:#e9f1fb;background:#202832;border-radius:4px}
+.ohlc{height:37px;display:flex;align-items:center;gap:22px;color:#aab3be;white-space:nowrap;overflow:auto;border-bottom:1px solid #1d232b}.ohlc b{color:#e7edf5}.ohlc .hi{color:var(--green)}.ohlc .lo{color:var(--red)}
+.chart-wrap{height:325px;position:relative;padding-top:5px}canvas#chart{width:100%;height:100%;display:block}
+.chart-label{position:absolute;left:45%;top:48%;border:1px solid #1767b7;background:#0d2944;color:#67b8ff;border-radius:14px;padding:4px 10px;font-size:10px;pointer-events:none}
+.chart-label.res{left:auto;right:13%;top:15%;border-color:#874313;background:#311d0d;color:#ffad56}
+.chart-label.sup{left:auto;right:8%;top:70%;border:0;background:transparent;color:#b56cff}
+.activity{padding:0 10px 8px}.section-head{height:42px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:14px;font-weight:700}.tabs{display:flex;gap:15px;color:#8993a0;font-size:10px}.tabs button{background:transparent;color:inherit;padding:5px}.tabs button.active{color:#fff}
+.filterbar{height:38px;display:flex;align-items:center;justify-content:space-between;color:#87919e}.filterbar input{background:#0c1015;border:1px solid #252c35;border-radius:4px;padding:6px 9px;width:160px;outline:none}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#77818e;font-weight:500;font-size:10px;padding:9px 7px;background:#12171d}td{padding:9px 7px;border-top:1px solid #1e242c;font-size:11px}tbody tr:hover{background:#171d24}.buytxt{color:var(--green)}.selltxt{color:var(--red)}.hash{color:#a9b5c3}
+.right{display:flex;flex-direction:column;gap:8px}.tradebox{padding:0 11px 12px}.trade-title{font-size:14px;font-weight:700;padding:12px 0}.switchtabs{display:flex;background:#0b0e12;border-radius:6px;padding:3px;margin-bottom:10px}.switchtabs button{flex:1;background:transparent;color:#8993a0;padding:8px 2px;border-radius:5px}.switchtabs button.active{background:#222a34;color:#fff}
+.buyshort{display:flex;gap:5px;margin-bottom:10px}.buyshort button{flex:1;padding:8px;border-radius:5px;background:#171d24;color:#b5bfca}.buyshort .buy.active{background:#103b32;color:#00d69a}.buyshort .short.active{background:#3a1c26;color:#ff6478}
+.fieldlabel{display:block;color:#87919e;font-size:10px;margin:10px 0 5px}.field{display:flex;background:#0b0f13;border:1px solid #28313b;border-radius:5px;align-items:center;padding:0 8px;height:36px}.field input,.field select{background:transparent;border:0;outline:0;width:100%;min-width:0;padding:8px 0}.field span{color:#a5afbb;white-space:nowrap}.percent{display:flex;gap:4px;margin:8px 0}.percent button{flex:1;background:#1a2028;color:#9da8b4;border-radius:4px;padding:6px 0}.percent button:hover{background:#263545;color:#fff}
+.primary{width:100%;background:linear-gradient(180deg,#2188f3,#1262c7);border-radius:18px;padding:10px;font-weight:700;margin-top:8px;box-shadow:0 3px 12px #0758a733}.summary{padding:10px 11px}.summary h3,.smart h3{margin:0 0 12px;font-size:13px}.sumrow{display:flex;justify-content:space-between;margin:9px 0;color:#8e99a6}.sumrow b{color:#e2e8ef;font-weight:600}.smart{padding:11px}.smartrow{height:43px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #20262e}.smartrow span{color:#b4bec9}.smartrow small{display:block;color:#66717e;font-size:9px;margin-top:3px}
+.toggle{width:29px;height:16px;border-radius:20px;background:#333c47;position:relative;display:inline-block}.toggle:after{content:"";position:absolute;width:10px;height:10px;background:#dce4ec;border-radius:50%;top:3px;left:3px;transition:.2s}.toggle.on{background:#0879d8}.toggle.on:after{left:16px;background:white}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2936;border:1px solid #31516d;padding:11px 17px;border-radius:8px;display:none;z-index:5;box-shadow:0 8px 30px #0009}
+@media(max-width:1050px){.layout{grid-template-columns:145px minmax(380px,1fr)}.right{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr}.right .smart{grid-column:1/3}.left{grid-row:1/3}.center{grid-column:2}}
+@media(max-width:650px){.brand{margin-right:5px}.nav{padding:0 9px}.ticker{gap:18px;height:56px}.layout{display:flex;flex-direction:column;padding:6px}.left{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));order:2}.left .market-list{grid-column:1/3;display:grid;grid-template-columns:repeat(2,1fr)}.market-head{grid-column:1/3}.center{order:1}.right{order:3;display:flex}.right .smart{grid-column:auto}.chart-panel{min-height:350px}.chart-wrap{height:270px}.ohlc{gap:12px;font-size:10px}.activity{overflow:hidden}.activity table{min-width:620px}.activity{overflow-x:auto}.right{display:flex}.tradebox,.summary,.smart{width:100%}}
+
+/* Wallet intelligence scanner */
+.scanner-panel{margin:0 9px 12px;padding:14px;background:linear-gradient(145deg,#10161d,#0d1116);border:1px solid #26313d;border-radius:8px}
+.scanner-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #242d37;padding-bottom:12px;margin-bottom:12px}
+.scanner-head h2{font-size:15px;margin:0 0 4px}.scanner-head p{margin:0;color:#8290a0;font-size:10px}
+.scanner-status{display:flex;align-items:center;gap:7px;color:#91a0ae;font-size:10px}
+.pulse{width:8px;height:8px;border-radius:50%;background:#697583}.pulse.running{background:#00c087;box-shadow:0 0 0 4px #00c08722;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #00c08708}}
+.scanner-controls{display:grid;grid-template-columns:minmax(180px,2fr) minmax(130px,1fr) minmax(130px,1fr) auto;gap:9px;align-items:end}
+.scan-field label{display:block;color:#8794a2;font-size:10px;margin:0 0 6px}.scan-field input,.scan-field select{height:37px;width:100%;border:1px solid #2a3541;border-radius:5px;background:#090e13;padding:0 10px;outline:none}.scan-field input:focus,.scan-field select:focus{border-color:#2386e8}
+.scan-action{height:37px;border-radius:5px;background:linear-gradient(#2188f3,#1262c7);padding:0 18px;font-weight:700;white-space:nowrap}
+.scan-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.scan-stat{background:#0b1015;border:1px solid #202a34;border-radius:5px;padding:9px}.scan-stat small{display:block;color:#778594;font-size:9px;margin-bottom:5px}.scan-stat b{font-size:13px}
+.scan-visual{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(190px,1fr);gap:10px}
+.scan-chart-box,.scan-log{background:#090e13;border:1px solid #202a34;border-radius:6px;min-width:0}
+.scan-chart-title{display:flex;justify-content:space-between;align-items:center;padding:10px 11px;color:#aab6c3;font-size:11px;border-bottom:1px solid #202a34}
+#scanChart{width:100%;height:180px;display:block}
+.scan-log-list{height:180px;overflow:auto;padding:3px 10px}.scan-log-item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #1b242d;font-size:10px}.scan-log-item span:first-child{color:#aab7c5}.scan-log-item span:last-child{color:#00c087}
+.scan-progress{height:5px;background:#1a222b;border-radius:5px;overflow:hidden;margin-top:12px}.scan-progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0879d8,#00c087);transition:width .5s}
+.scan-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#718091;font-size:9px;margin-top:8px}
+.recipient{margin-top:12px;padding-top:12px;border-top:1px solid #242d37;display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}.recipient label{display:block;color:#9aa7b5;font-size:10px;margin-bottom:6px}.recipient input{height:37px;width:100%;border:1px solid #2a3541;border-radius:5px;background:#090e13;padding:0 10px;outline:none}.recipient button{height:37px;padding:0 14px;border-radius:5px;background:#202a35;color:#dce7f1}.scan-note{color:#718091;font-size:9px;line-height:1.6;margin:8px 0 0}
+@media(max-width:700px){.scanner-controls{grid-template-columns:1fr 1fr}.scanner-controls .token-field{grid-column:1/3}.scan-action{width:100%}.scan-visual{grid-template-columns:1fr}.scan-meta{grid-template-columns:repeat(2,1fr)}.recipient{grid-template-columns:1fr}.recipient button{width:100%}}
+
+</style>
+</head>
+<body><main class="app">
+<header class="topbar"><div class="brand">◈ <b>TRADE</b>HUB</div><button class="nav active">▣ Trade</button><button class="nav">⇄ Swap</button><button class="nav">◉ Derivatives</button><button class="nav">◎ Explore</button><button class="nav">▥ Yields</button><button class="nav">⌁ Markets</button><button class="nav">◇ Academy</button><div class="spacer"></div><button class="iconbtn">⌕</button><button class="iconbtn">◉</button><button class="iconbtn">♧</button><button class="account">●  Account ▾</button></header>
+<section class="ticker"><div><small style="color:#7c8794">BTC / USDT</small><div class="price-main">87,442.16 <small class="positive">▲ 1.28%</small></div></div><div class="metric"><small>Average Price</small><strong>87,442.16</strong></div><div class="metric"><small>24H High</small><strong class="positive">91,208.64</strong></div><div class="metric"><small>24H Low</small><strong class="negative">84,119.77</strong></div><div class="metric"><small>Funding Rate</small><strong>28m:14s</strong></div><div class="spacer"></div><div class="metric"><small>Market Status</small><strong class="positive">● LIVE DEMO</strong></div></section>
+<div class="layout">
+<aside class="left"><section class="panel market-list"><div class="market-head"><b>Markets</b><span>⌕　⚙</span></div>
+<div class="coin"><div><b>BTC / USDT</b><br><small>Bitcoin</small></div><div><strong>$87,442</strong><br><small class="positive">+1.28%</small></div><svg class="spark" viewBox="0 0 130 24"><path d="M1 20 L15 18 27 21 40 11 54 15 68 7 82 12 96 4 112 8 129 1" fill="none" stroke="#00c087" stroke-width="2"/></svg></div>
+<div class="coin"><div><b>ETH / USDT</b><br><small>Ethereum</small></div><div><strong>$2,911</strong><br><small class="negative">-0.42%</small></div><svg class="spark" viewBox="0 0 130 24"><path d="M1 3 L15 7 27 5 40 14 54 9 68 18 82 12 96 21 112 15 129 22" fill="none" stroke="#f05268" stroke-width="2"/></svg></div>
+<div class="coin"><div><b>BNB / USDT</b><br><small>BNB</small></div><div><strong>$604.82</strong><br><small class="positive">+2.16%</small></div><svg class="spark" viewBox="0 0 130 24"><path d="M1 20 L15 15 27 17 40 8 54 13 68 6 82 10 96 2 112 8 129 3" fill="none" stroke="#2587ff" stroke-width="2"/></svg></div>
+<div class="coin"><div><b>SOL / USDT</b><br><small>Solana</small></div><div><strong>$142.66</strong><br><small class="negative">-1.08%</small></div><svg class="spark" viewBox="0 0 130 24"><path d="M1 4 L15 9 27 6 40 17 54 11 68 20 82 13 96 19 112 14 129 22" fill="none" stroke="#a65cff" stroke-width="2"/></svg></div>
+<div class="coin"><div><b>ARB / USDT</b><br><small>Arbitrum</small></div><div><strong>$0.6844</strong><br><small class="positive">+0.74%</small></div><svg class="spark" viewBox="0 0 130 24"><path d="M1 20 L15 16 27 19 40 12 54 15 68 5 82 10 96 4 112 8 129 1" fill="none" stroke="#d77c30" stroke-width="2"/></svg></div></section>
+<div class="panel mini-card"><span>Top Gainers</span><b class="positive">↗ +12.8%</b></div><div class="panel mini-card"><span>Top Losers</span><b class="negative">↘ -8.4%</b></div><div class="panel mini-card"><span>Volume Leaders</span><b>BTC · ETH</b></div></aside>
+<section class="center">
+<div class="panel chart-panel"><div class="chart-tools"><button class="selected">Manual</button><button>Depth</button><div class="spacer"></div><button>1s</button><button>1m</button><button class="selected">5m</button><button>1h</button><button>1D</button><button>Custom⌄</button><button>⌁ Indicators</button><button>⚙</button></div>
+<div class="ohlc"><span>Open <b>$2,911.09</b></span><span>High <b class="hi">$3,104.22</b></span><span>Low <b class="lo">$2,788.44</b></span><span>Close <b>$2,947.81</b></span><span>Range <b>$315.78</b></span></div>
+<div class="chart-wrap"><canvas id="chart"></canvas><div class="chart-label">◉ Consolidation Zone</div><div class="chart-label res">⚠️ Bullish Breakout</div><div class="chart-label sup">▲ Support</div></div></div>
+<div class="panel activity"><div class="section-head">Live Market Activity <div class="tabs"><button class="active">History</button><button>Liquidity Flow</button><button>My Positions</button></div></div>
+<div class="filterbar"><input id="search" placeholder="⌕  Search wallet / token"><span>▽ Filter　 ▤ All DEXs</span></div>
+<table><thead><tr><th>Type</th><th>Size</th><th>Price</th><th>Value</th><th>Fee</th><th>Wallet</th><th>Time</th><th></th></tr></thead><tbody id="trades"></tbody></table></div>
+</section>
+<aside class="right">
+<section class="panel tradebox"><div class="trade-title">Trade</div><div class="switchtabs"><button class="active">Spot</button><button>Isolated</button><button>Derivatives</button></div><div class="buyshort"><button class="buy active" id="buyTab">Buy</button><button class="short" id="sellTab">Sell</button></div><div class="switchtabs"><button class="active">Limit</button><button>Market</button><button>Advanced</button></div>
+<div class="sumrow"><span>Available to Trade</span><b>1,847.33 USDT</b></div><label class="fieldlabel">Price</label><div class="field"><input id="price" type="number" value="87442.16" step="0.01"><span>USDT　⌄</span></div><label class="fieldlabel">Amount</label><div class="field"><input id="amount" type="number" placeholder="0.00" min="0"><span>ARDN　⌄</span></div><div class="percent"><button data-p="25">25%</button><button data-p="50">50%</button><button data-p="75">75%</button><button data-p="100">100%</button></div><label class="fieldlabel">Volume</label><div class="field"><input id="volume" readonly placeholder="0.00"><span>USDT　⌄</span></div><button class="primary" id="tradeBtn">Buy ARDN</button></section>
+<section class="panel summary"><h3>Order Summary</h3><div class="sumrow"><span>Quote</span><b id="quote">0.00 USDT</b></div><div class="sumrow"><span>Network Fee</span><b>$0.0009</b></div><div class="sumrow"><span>Service Fee</span><b>$0.0009</b></div></section>
+<section class="panel smart"><h3>Smart Orders <small style="float:right;color:#8993a0;font-weight:400">Configure</small></h3>
+<div class="smartrow"><span>◉　Stop Loss<small>Set downside protection</small></span><i class="toggle"></i></div><div class="smartrow"><span>✦　Take Profit<small class="positive">+12.0% target</small></span><i class="toggle on"></i></div><div class="smartrow"><span>◷　Auto DCA<small>Buy at intervals</small></span><i class="toggle"></i></div><div class="smartrow"><span>▣　Scheduled<small>Off</small></span><i class="toggle"></i></div><div class="smartrow"><span>＄　Price Alert<small class="positive">Alert enabled</small></span><i class="toggle on"></i></div></section>
+</aside></div></main>
+<section class="scanner-panel" id="walletScanner">
+ <div class="scanner-head"><div><h2>◈ Wallet Network Scanner</h2><p>Token intelligence · Public on-chain wallet activity monitor</p></div><div class="scanner-status"><i class="pulse" id="scanPulse"></i><span id="scanState">READY · WAITING FOR INPUT</span></div></div>
+ <div class="scanner-controls">
+  <div class="scan-field token-field"><label for="scanTarget">Token name or contract address</label><input id="scanTarget" placeholder="Enter token name or 0x… contract address"></div>
+  <div class="scan-field"><label for="scanNetwork">Network</label><select id="scanNetwork"><option value="BSC">BNB Smart Chain</option><option value="ETH">Ethereum</option><option value="POLYGON">Polygon</option><option value="ARB">Arbitrum</option><option value="BASE">Base</option><option value="TRON">TRON</option></select></div>
+  <div class="scan-field"><label for="scanDuration">Scan duration</label><input id="scanDuration" value="05:02:00" readonly></div>
+  <button class="scan-action" id="startScan">▶ START SCAN</button>
+ </div>
+ <div class="scan-meta">
+  <div class="scan-stat"><small>ELAPSED TIME</small><b id="scanElapsed">00:00:00</b></div>
+  <div class="scan-stat"><small>TIME REMAINING</small><b id="scanRemaining">05:02:00</b></div>
+  <div class="scan-stat"><small>WALLETS DISCOVERED</small><b id="walletCount">0</b></div>
+  <div class="scan-stat"><small>SCAN EVENTS</small><b id="scanEvents">0</b></div>
+ </div>
+ <div class="scan-visual">
+  <div class="scan-chart-box"><div class="scan-chart-title"><span>LIVE SCAN ACTIVITY</span><span class="positive" id="chartLiveLabel">● STANDBY</span></div><canvas id="scanChart"></canvas></div>
+  <div class="scan-log"><div class="scan-chart-title"><span>WALLET DISCOVERY FEED</span><span>PUBLIC DATA</span></div><div class="scan-log-list" id="scanFeed"><div class="scan-log-item"><span>Waiting for scan session…</span><span>—</span></div></div></div>
+ </div>
+ <div class="scan-progress"><i id="scanProgress"></i></div><div class="scan-foot"><span id="scanProgressText">0% completed</span><span>Session target: 5 hours 2 minutes</span></div>
+ <div class="recipient"><div><label for="recipientAddress">Recipient wallet address (address only — no transfer is performed)</label><input id="recipientAddress" placeholder="Enter destination wallet address"></div><button id="copyRecipient">COPY ADDRESS</button></div>
+ <p class="scan-note">Important: this interface currently runs in DEMO mode. The animated chart and wallet feed are simulated, not verified blockchain discoveries. Real wallet scanning requires a read-only RPC / blockchain data API for the selected network. The recipient field only stores/copies an address; it never sends tokens or requests wallet keys or seed phrases.</p>
+</section>
+<div class="toast" id="toast"></div>
+<script>
+const canvas=document.getElementById('chart'),ctx=canvas.getContext('2d');
+let candles=[],base=250;
+for(let i=0;i<58;i++){let o=base+(Math.random()-.5)*8;let c=o+(Math.random()-.47)*13;if(i>8&&i<13)c-=9;if(i>37&&i<43)c+=10;candles.push({o,c,h:Math.max(o,c)+Math.random()*7,l:Math.min(o,c)-Math.random()*7,v:15+Math.random()*45});base=c}
+function draw(){let r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;canvas.width=r.width*dpr;canvas.height=r.height*dpr;ctx.scale(dpr,dpr);let w=r.width,h=r.height;ctx.fillStyle='#0c1014';ctx.fillRect(0,0,w,h);let left=12,right=45,top=15,bottom=28,cw=w-left-right,ch=h-top-bottom;ctx.font='10px Arial';ctx.strokeStyle='#20262e';ctx.fillStyle='#7d8793';ctx.lineWidth=1;
+for(let j=0;j<6;j++){let y=top+j*ch/5;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText((272-j*8).toFixed(2),w-right+5,y+3)}
+let max=Math.max(...candles.map(x=>x.h)),min=Math.min(...candles.map(x=>x.l)),yval=v=>top+(max-v)/(max-min)*ch,step=cw/candles.length;
+ctx.setLineDash([5,4]);ctx.strokeStyle='#1a5d9c';ctx.beginPath();ctx.moveTo(left,top+ch*.28);ctx.lineTo(w-right,top+ch*.28);ctx.stroke();ctx.strokeStyle='#713b9b';ctx.beginPath();ctx.moveTo(left,top+ch*.73);ctx.lineTo(w-right,top+ch*.73);ctx.stroke();ctx.setLineDash([]);
+candles.forEach((v,i)=>{let x=left+i*step+step*.5,up=v.c>=v.o,col=up?'#00b982':'#ed526a';ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,yval(v.h));ctx.lineTo(x,yval(v.l));ctx.stroke();let y=Math.min(yval(v.o),yval(v.c)),bh=Math.max(2,Math.abs(yval(v.o)-yval(v.c)));ctx.fillRect(x-step*.29,y,step*.58,bh);let vh=v.v/60*34;ctx.globalAlpha=.35;ctx.fillRect(x-step*.25,h-24-vh,step*.5,vh);ctx.globalAlpha=1});
+ctx.fillStyle='#7d8793';['09:00','09:30','10:00','10:30','11:00','11:30','12:00'].forEach((t,i)=>ctx.fillText(t,left+i*cw/6-10,h-5))}
+window.addEventListener('resize',draw);draw();
+const rows=[['Sell','3,184','87,442.16','$271.48','$0.999','0xB4Kw...9mP','2s'],['Buy','1,850','87,390.55','$161.67','$0.07','0xA92L...8K4','4s'],['Buy','2,420','87,455.02','$211.64','$0.10','0x91Bc...7Xa','5s'],['Sell','5,080','87,418.80','$437.05','$0.21','0xD34e...2Lp','7s'],['Buy','1,600','87,470.22','$139.95','$0.06','0xCBAe...1Yz','9s'],['Buy','4,250','87,488.19','$372.82','$0.18','0xB4Kw...9mP','12s'],['Sell','3,900','87,430.66','$340.98','$0.16','0xBF21...4Nm','15s']];
+const tbody=document.getElementById('trades');function renderRows(q=''){tbody.innerHTML=rows.filter(r=>r.join(' ').toLowerCase().includes(q.toLowerCase())).map(r=>`<tr><td class="${r[0]==='Buy'?'buytxt':'selltxt'}">${r[0]}</td>${r.slice(1).map(x=>`<td class="hash">${x}</td>`).join('')}<td>···</td></tr>`).join('')}renderRows();document.getElementById('search').addEventListener('input',e=>renderRows(e.target.value));
+const amount=document.getElementById('amount'),price=document.getElementById('price'),volume=document.getElementById('volume');function calc(){let v=(Number(amount.value)||0)*(Number(price.value)||0);volume.value=v.toFixed(2);document.getElementById('quote').textContent=v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDT'}amount.addEventListener('input',calc);price.addEventListener('input',calc);
+document.querySelectorAll('.percent button').forEach(b=>b.onclick=()=>{amount.value=(1847.33*Number(b.dataset.p)/100/(Number(price.value)||1)).toFixed(6);calc()});
+let side='Buy';document.getElementById('buyTab').onclick=()=>setSide('Buy');document.getElementById('sellTab').onclick=()=>setSide('Sell');function setSide(s){side=s;document.getElementById('buyTab').classList.toggle('active',s==='Buy');document.getElementById('sellTab').classList.toggle('active',s==='Sell');document.getElementById('tradeBtn').textContent=s+' ARDN'}
+document.querySelectorAll('.toggle').forEach(t=>t.onclick=()=>t.classList.toggle('on'));
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));b.classList.add('active');notify(b.textContent.trim()+' section selected (demo)')});
+document.querySelectorAll('.switchtabs button').forEach(b=>b.onclick=()=>{[...b.parentElement.children].forEach(x=>x.classList.remove('active'));b.classList.add('active')});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{[...b.parentElement.children].forEach(x=>x.classList.remove('active'));b.classList.add('active');notify(b.textContent+' view selected')});
+function notify(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2300)}
+document.getElementById('tradeBtn').onclick=()=>notify('Demo only — no real order was submitted.'); 
+
+// Wallet scanner demo: timer and chart are animated locally; no blockchain RPC is connected.
+(()=>{
+ const $=id=>document.getElementById(id), duration=5*3600+2*60;
+ let running=false,startedAt=0,elapsed=0,timer=null,points=Array.from({length:48},()=>8+Math.random()*18),wallets=0,events=0;
+ const fmt=n=>{n=Math.max(0,Math.floor(n));let h=String(Math.floor(n/3600)).padStart(2,'0'),m=String(Math.floor(n%3600/60)).padStart(2,'0'),s=String(n%60).padStart(2,'0');return `${h}:${m}:${s}`};
+ const cv=$('scanChart'),cx=cv.getContext('2d');
+ function draw(){let r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);cx.setTransform(d,0,0,d,0,0);let w=r.width,h=r.height;cx.fillStyle='#090e13';cx.fillRect(0,0,w,h);cx.strokeStyle='#202a34';cx.lineWidth=1;for(let i=1;i<5;i++){let y=i*h/5;cx.beginPath();cx.moveTo(8,y);cx.lineTo(w-8,y);cx.stroke()}let max=Math.max(40,...points),step=(w-20)/(points.length-1);cx.beginPath();points.forEach((v,i)=>{let x=10+i*step,y=h-12-v/max*(h-25);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.lineTo(w-10,h-12);cx.lineTo(10,h-12);cx.closePath();let grad=cx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#0879d866');grad.addColorStop(1,'#0879d800');cx.fillStyle=grad;cx.fill();cx.beginPath();points.forEach((v,i)=>{let x=10+i*step,y=h-12-v/max*(h-25);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.strokeStyle='#16a5ef';cx.lineWidth=2;cx.stroke()}
+ function update(){let now=Math.floor((Date.now()-startedAt)/1000);elapsed=Math.min(duration,now);$('scanElapsed').textContent=fmt(elapsed);$('scanRemaining').textContent=fmt(duration-elapsed);let pct=elapsed/duration*100;$('scanProgress').style.width=pct+'%';$('scanProgressText').textContent=pct.toFixed(2)+'% completed';if(elapsed>=duration){stop(true)}}
+ function addFeed(){let net=$('scanNetwork').value,chars='abcdef0123456789',addr='0x'+Array.from({length:8},()=>chars[Math.floor(Math.random()*chars.length)]).join('')+'…'+Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');let row=document.createElement('div');row.className='scan-log-item';let a=document.createElement('span'),b=document.createElement('span');a.textContent=addr+' · '+net;b.textContent='DEMO';row.append(a,b);$('scanFeed').prepend(row);while($('scanFeed').children.length>12)$('scanFeed').lastChild.remove();wallets+=Math.floor(1+Math.random()*4);events++;$('walletCount').textContent=wallets.toLocaleString();$('scanEvents').textContent=events.toLocaleString()}
+ function tick(){update();points.push(4+Math.random()*38);points.shift();draw();if(Math.random()>.25)addFeed()}
+ function stop(done=false){running=false;clearInterval(timer);timer=null;$('scanPulse').classList.remove('running');$('scanState').textContent=done?'SESSION COMPLETE · DEMO':'PAUSED';$('chartLiveLabel').textContent=done?'● COMPLETE':'● PAUSED';$('startScan').textContent=done?'↻ RESET SCAN':'▶ RESUME SCAN'}
+ $('startScan').addEventListener('click',()=>{let target=$('scanTarget').value.trim();if(!target){$('scanTarget').focus();notify('Enter a token name or contract address first.');return}if(running){stop();return}if(elapsed>=duration){elapsed=0;wallets=0;events=0;$('walletCount').textContent='0';$('scanEvents').textContent='0';$('scanFeed').innerHTML='';$('scanElapsed').textContent='00:00:00';$('scanRemaining').textContent=fmt(duration);$('scanProgress').style.width='0%'}startedAt=Date.now()-elapsed*1000;running=true;$('scanPulse').classList.add('running');$('scanState').textContent='SCANNING · DEMO DATA';$('chartLiveLabel').textContent='● LIVE DEMO';$('startScan').textContent='Ⅱ PAUSE SCAN';tick();timer=setInterval(tick,1000)});
+ $('copyRecipient').addEventListener('click',async()=>{let val=$('recipientAddress').value.trim();if(!val){notify('Enter a recipient address first.');return}try{await navigator.clipboard.writeText(val);notify('Recipient address copied. No transfer was made.')}catch(e){$('recipientAddress').select();notify('Select and copy the address manually.')}});
+ window.addEventListener('resize',draw);draw();
+})();
+
+</script></body></html>
